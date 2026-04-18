@@ -8,6 +8,7 @@ export default function BudgetPage() {
   const [data, setData] = useState([])
   const [month, setMonth] = useState("All")
   const [status, setStatus] = useState("All")
+  const [search, setSearch] = useState("")
 
   useEffect(() => {
     fetchData()
@@ -24,28 +25,50 @@ export default function BudgetPage() {
     if (!error) setData(data)
   }
 
-  // 🔥 Filter by status (frontend logic)
+  // 🔥 Combined filtering
   const filteredData = data.filter((row) => {
-    if (status === "All") return true
+    const nameMatch = row.campaign_name
+      .toLowerCase()
+      .includes(search.toLowerCase())
 
     const isPaid = row.remaining_amount === 0
     const isPartial = row.advance_paid > 0 && row.remaining_amount > 0
     const isPending = row.advance_paid === 0
 
-    if (status === "Paid") return isPaid
-    if (status === "Partial") return isPartial
-    if (status === "Pending") return isPending
+    let statusMatch = true
+    if (status === "Paid") statusMatch = isPaid
+    if (status === "Partial") statusMatch = isPartial
+    if (status === "Pending") statusMatch = isPending
+
+    return nameMatch && statusMatch
   })
 
   return (
     <div style={{ padding: 40 }}>
       <h1>Budget Table</h1>
 
+      {/* 🔍 SEARCH BAR */}
+      <input
+        type="text"
+        placeholder="Search campaign..."
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+        style={{
+          padding: "10px 14px",
+          marginBottom: 20,
+          width: "300px",
+          borderRadius: "8px",
+          border: "1px solid #333",
+          background: "#111",
+          color: "#fff"
+        }}
+      />
+
       {/* Month Filter */}
       <select
         value={month}
         onChange={(e) => setMonth(e.target.value)}
-        style={{ marginBottom: 20, padding: 10, marginRight: 10 }}
+        style={{ marginBottom: 20, padding: 10, marginLeft: 10 }}
       >
         <option value="All">All Months</option>
         <option value="April">April</option>
@@ -53,7 +76,7 @@ export default function BudgetPage() {
         <option value="June">June</option>
       </select>
 
-      {/* Status Filter (🔥 NEW) */}
+      {/* Status Filter */}
       <div style={{ marginBottom: 20 }}>
         {["All", "Paid", "Partial", "Pending"].map((s) => (
           <button
